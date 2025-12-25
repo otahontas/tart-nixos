@@ -1,0 +1,38 @@
+name: Build NixOS image
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v30
+        with:
+          extra_nix_config: |
+            extra-platforms = aarch64-linux
+
+      - uses: DeterminateSystems/magic-nix-cache-action@v8
+
+      - name: Set up QEMU for aarch64 emulation
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-user-static
+
+      - name: Build NixOS image
+        run: nix build .#nixos-image --system aarch64-linux -L
+
+      - name: List build output
+        run: ls -lah result/
+
+      - name: Upload image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nixos-tart-image
+          path: result/*.img
+          retention-days: 7
