@@ -29,8 +29,6 @@ tart run nixos
 justfile               # Build and run commands
 flake.nix              # Build output + dev environment
 nixos/tart.nix         # NixOS configuration for the VM
-docs/build-plan.md     # Research notes
-docs/implementation-notes.md  # Debug history
 ```
 
 ## How it works
