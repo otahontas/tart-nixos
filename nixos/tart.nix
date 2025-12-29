@@ -1,11 +1,7 @@
 # NixOS configuration for Tart (Apple Virtualization)
-{ config, lib, pkgs, modulesPath, ... }:
+{ pkgs, ... }:
 
 {
-  imports = [
-    "${modulesPath}/profiles/qemu-guest.nix"
-  ];
-
   # Bootloader - GRUB with EFI (required by Apple Virtualization)
   boot.loader.grub = {
     enable = true;
@@ -19,8 +15,6 @@
     "virtio_pci"
     "virtio_blk"
     "virtio_net"
-    "virtio_balloon"
-    "virtiofs"
   ];
 
   # Load virtio-gpu early for framebuffer console
@@ -68,11 +62,25 @@
     };
   };
 
-  # Minimal packages
+  # Set up /etc/nixos/ for in-VM rebuilds
+  environment.etc."nixos/configuration.nix".text = ''
+    # Main NixOS configuration - imports both base and user config
+    { config, lib, pkgs, modulesPath, ... }:
+
+    {
+      imports = [
+        ./tart.nix          # Base configuration (bootloader, drivers, SSH)
+        ./user-config.nix   # Your packages and settings
+      ];
+    }
+  '';
+
+  environment.etc."nixos/tart.nix".source = ./tart.nix;
+  environment.etc."nixos/user-config.nix".source = ./user-config.nix;
+
+  # Minimal base packages (only what's needed to boot and manage the system)
   environment.systemPackages = with pkgs; [
-    vim
-    htop
-    curl
+    vim # Essential for editing configs
   ];
 
   system.stateVersion = "24.11";

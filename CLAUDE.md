@@ -18,24 +18,41 @@ ssh admin@$(tart ip nixos)  # password: admin
 ## Project structure
 
 ```
-flake.nix           # nixos-generators build + dev shell
-nixos/tart.nix      # NixOS configuration for the VM
-justfile            # Build and VM management commands
+flake.nix              # nixos-generators build + dev shell
+nixos/tart.nix         # Minimal base: bootloader, drivers, SSH
+nixos/user-config.nix  # Your packages and settings
+justfile               # Build and VM management commands
 ```
 
 ## How it works
 
-- Uses `nixos-generators` with `raw-efi` format to create bootable disk image
-- Builds on aarch64-linux (requires linux-builder configured in nix-darwin)
-- Produces 4.4GB image with GRUB EFI bootloader and virtio drivers
-- `just` command handles: build → delete old VM → create new → attach disk
+**Two-layer configuration:**
+1. **Base image** (`tart.nix`): Minimal bootable system - builds fast
+2. **User config** (`user-config.nix`): Your packages - installed inside VM
+
+**Build process:**
+- `just` builds minimal image with `nixos-generators` (raw-efi format)
+- Both config files are baked into `/etc/nixos/` in the image
+- SSH into VM and run `sudo nixos-rebuild switch` to install user packages
+
+**Why this approach:**
+- Base image builds fast (no package installation)
+- User config changes don't require image rebuild
+- Experiment inside VM, commit user-config.nix when happy
 
 ## Customizing the VM
 
-Edit `nixos/tart.nix` to:
-- Add packages to `environment.systemPackages`
-- Add SSH keys to `users.users.admin.openssh.authorizedKeys.keys`
-- Change hostname, networking, services, etc.
+**Add packages and settings:**
+1. Edit `nixos/user-config.nix` (git-tracked)
+2. Rebuild base image: `just` (fast, doesn't install packages yet)
+3. SSH into VM: `ssh admin@$(tart ip nixos)`
+4. Apply user config: `sudo nixos-rebuild switch`
+
+**Modify base system:**
+Edit `nixos/tart.nix` for:
+- SSH keys: `users.users.admin.openssh.authorizedKeys.keys`
+- Hostname, boot settings, drivers
+- Anything needed before first boot
 
 Then rebuild: `just`
 
@@ -52,5 +69,6 @@ Then rebuild: `just`
 - `virtio_gpu` loaded early in initrd for framebuffer
 
 **Virtio drivers:**
-- qemu-guest.nix profile provides base virtio support
-- Explicitly includes: pci, blk, net, balloon, virtiofs, gpu
+- Minimal set tailored for Apple Virtualization (not QEMU)
+- Essential modules only: virtio_pci (transport), virtio_blk (disk), virtio_net (network), virtio_gpu (framebuffer)
+- No qemu-guest.nix - explicit module list documents exactly what's needed
