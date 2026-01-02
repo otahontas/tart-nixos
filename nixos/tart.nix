@@ -80,7 +80,7 @@
 
   # Minimal base packages (only what's needed to boot and manage the system)
   environment.systemPackages = with pkgs; [
-    vim # Essential for editing configs
+    neovim # Essential for editing configs
   ];
 
   system.stateVersion = "24.11";
