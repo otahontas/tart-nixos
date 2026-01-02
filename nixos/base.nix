@@ -60,13 +60,8 @@
   # Copy all necessary files so they can be edited in-VM
   environment.etc."nixos/flake.nix".text = builtins.readFile ./flake.nix;
   environment.etc."nixos/flake.lock".text = builtins.readFile ./flake.lock;
-  environment.etc."nixos/tart.nix".text = builtins.readFile ./tart.nix;
-  environment.etc."nixos/user-config.nix".text = builtins.readFile ./user-config.nix;
-
-  # Minimal base packages (only what's needed to boot and manage the system)
-  environment.systemPackages = with pkgs; [
-    neovim # Essential for editing configs
-  ];
+  environment.etc."nixos/base.nix".text = builtins.readFile ./base.nix;
+  environment.etc."nixos/configuration.nix".text = builtins.readFile ./configuration.nix;
 
   system.stateVersion = "24.11";
 }

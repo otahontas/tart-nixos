@@ -9,8 +9,8 @@
     nixosConfigurations.nixos-tart = nixpkgs.lib.nixosSystem {
       system = "aarch64-linux";
       modules = [
-        ./tart.nix
-        ./user-config.nix
+        ./base.nix
+        ./configuration.nix
       ];
     };
   };

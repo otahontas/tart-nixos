@@ -1,9 +1,10 @@
 { pkgs, ... }:
 
 {
-  # Add your packages here
+  # System packages
   environment.systemPackages = with pkgs; [
-    # Development tools
+    # Essential tools
+    neovim
     git
     htop
     curl

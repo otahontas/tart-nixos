@@ -25,7 +25,7 @@
       packages.${linuxSystem}.nixos-image = nixos-generators.nixosGenerate {
         system = linuxSystem;
         format = "raw-efi";
-        modules = [ ./nixos/tart.nix ];
+        modules = [ ./nixos/base.nix ];
       };
 
       # Dev shell for macOS

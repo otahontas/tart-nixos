@@ -21,19 +21,19 @@ tart run nixos
 ## Project structure
 
 ```
-flake.nix              # nixos-generators build + dev shell
-nixos/flake.nix        # Flake for in-VM rebuilds
-nixos/flake.lock       # Locked nixpkgs version
-nixos/tart.nix         # Minimal base: bootloader, drivers
-nixos/user-config.nix  # Your packages and settings
-justfile               # Build and VM management commands
+flake.nix                 # nixos-generators build + dev shell
+nixos/flake.nix           # Flake for in-VM rebuilds
+nixos/flake.lock          # Locked nixpkgs version
+nixos/base.nix            # Minimal base: bootloader, drivers, users
+nixos/configuration.nix   # Your packages and settings
+justfile                  # Build and VM management commands
 ```
 
 ## How it works
 
 **Two-layer configuration:**
-1. **Base image** (`tart.nix`): Minimal bootable system - builds fast
-2. **User config** (`user-config.nix`): Your packages - installed inside VM
+1. **Base image** (`base.nix`): Minimal bootable system - builds fast
+2. **User config** (`configuration.nix`): Your packages and settings - applied inside VM
 
 **Build process:**
 - `just` builds minimal image with `nixos-generators` (raw-efi format)
@@ -49,19 +49,20 @@ justfile               # Build and VM management commands
 ## Customizing the VM
 
 **Add packages and settings:**
-1. Edit `nixos/user-config.nix` (git-tracked)
+1. Edit `nixos/configuration.nix` (git-tracked)
 2. Rebuild base image: `just` (fast, doesn't install packages yet)
 3. Start VM: `just start`
 4. Login via Tart console (admin/admin)
-5. Apply user config: `sudo nixos-rebuild switch --flake /etc/nixos`
+5. Apply configuration: `sudo nixos-rebuild switch --flake /etc/nixos`
 
-**Note:** The `--flake /etc/nixos` flag tells nixos-rebuild to use the flake in `/etc/nixos/` (which contains flake.nix, tart.nix, and user-config.nix)
+**Note:** The `--flake /etc/nixos` flag tells nixos-rebuild to use the flake in `/etc/nixos/` (which imports base.nix and configuration.nix)
 
 **Modify base system:**
-Edit `nixos/tart.nix` for:
-- Hostname, boot settings, drivers
-- User configuration
-- Nix settings (flakes enabled by default)
+Edit `nixos/base.nix` for:
+- Bootloader and kernel settings
+- Filesystem configuration
+- Virtio drivers for Apple Virtualization
+- User accounts and sudo rules
 - Anything needed before first boot
 
 Then rebuild: `just`
@@ -76,7 +77,7 @@ Then rebuild: `just`
 
 **How it works:**
 - `/etc/nixos/flake.nix` defines the system configuration
-- It imports both `tart.nix` (base) and `user-config.nix` (your packages)
+- It imports both `base.nix` (base system) and `configuration.nix` (your packages/settings)
 - `flake.lock` ensures reproducible builds with pinned dependencies
 - `nixos-rebuild switch --flake /etc/nixos` rebuilds using the flake
 
