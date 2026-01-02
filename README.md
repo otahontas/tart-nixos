@@ -15,7 +15,16 @@ just
 just start
 
 # Login via console (admin/admin)
-# Inside VM: sudo nixos-rebuild switch
+# Inside VM, first time only: initialize git repo
+cd /etc/nixos
+sudo git init
+sudo git config --global user.email "admin@nixos-tart"
+sudo git config --global user.name "Admin"
+sudo git add .
+sudo git commit -m "Initial configuration"
+
+# Apply configuration
+sudo nixos-rebuild switch --flake .
 ```
 
 ## Available commands
@@ -36,78 +45,108 @@ just start
 ## Project structure
 
 ```
-justfile               # Build and run commands
-flake.nix              # Build output + dev environment
-nixos/tart.nix         # Base system: bootloader, drivers
-nixos/user-config.nix  # Your packages and settings
+flake.nix                 # nixos-generators build + dev shell
+nixos/flake.nix           # Flake for in-VM rebuilds
+nixos/flake.lock          # Locked nixpkgs version
+nixos/base.nix            # Minimal base: bootloader, drivers, users
+nixos/configuration.nix   # Your packages and settings
+justfile                  # Build and VM management commands
 ```
 
 ## How it works
 
 **Two-layer configuration:**
-1. **Base image** (`tart.nix`): Minimal bootable system - builds fast
-2. **User config** (`user-config.nix`): Your packages - installed inside VM
+1. **Base image** (`base.nix`): Minimal bootable system - builds fast
+2. **User config** (`configuration.nix`): Your packages and settings - applied inside VM
 
-Uses `nixos-generators` with `raw-efi` format to build a bootable disk image:
-- GRUB EFI bootloader (installed as removable for compatibility)
-- Minimal virtio drivers for Apple Virtualization: pci (transport), blk (disk), net (network), gpu (framebuffer)
-- Console output to both framebuffer (tty1) and serial (hvc0)
-
-The image is built on a Linux builder (configured in nix-darwin) since you can't build aarch64-linux on darwin directly.
+**Build process:**
+- `just` builds minimal image with `nixos-generators` (raw-efi format)
+- All flake files and configs are baked into `/etc/nixos/` in the image
+- Login via Tart console and run `sudo nixos-rebuild switch --flake /etc/nixos` to install user packages
 
 **Why this approach:**
-- Base image builds fast (no package installation during image build)
-- User config changes don't require image rebuild - apply inside VM with `sudo nixos-rebuild switch`
-- Experiment inside VM, commit user-config.nix when happy
+- Base image builds fast (no package installation)
+- User config changes don't require image rebuild
+- Experiment inside VM, commit configuration.nix when happy
 - Console-based workflow (no SSH overhead)
 
 ## Customizing the VM
 
 **Add packages and settings:**
+1. Edit `nixos/configuration.nix` (git-tracked)
+2. Rebuild base image: `just` (fast, doesn't install packages yet)
+3. Start VM: `just start`
+4. Login via Tart console (admin/admin)
+5. **First time only:** Initialize /etc/nixos as a git repo:
+   ```bash
+   cd /etc/nixos
+   sudo git init
+   sudo git config --global user.email "admin@nixos-tart"
+   sudo git config --global user.name "Admin"
+   sudo git add .
+   sudo git commit -m "Initial configuration"
+   ```
+6. Apply configuration: `sudo nixos-rebuild switch --flake .`
 
-Edit `nixos/user-config.nix`:
-
-```nix
-{ pkgs, ... }:
-
-{
-  environment.systemPackages = with pkgs; [
-    git htop curl
-    # add more packages here
-  ];
-}
-```
-
-Then either:
-1. Rebuild image: `just`, start VM: `just start`, login and apply: `sudo nixos-rebuild switch`
-2. Or edit directly in VM and apply: `sudo nixos-rebuild switch`
+**Note:** The flake in `/etc/nixos/` imports both base.nix and configuration.nix. We use git because flakes require pure evaluation.
 
 **Modify base system:**
+Edit `nixos/base.nix` for:
+- Bootloader and kernel settings
+- Filesystem configuration
+- Virtio drivers for Apple Virtualization
+- User accounts and sudo rules
+- Anything needed before first boot
 
-Edit `nixos/tart.nix` for:
+Then rebuild: `just`
 
-```nix
-# Example: change hostname
-networking.hostName = "my-nixos-vm";
+## Flake-based configuration
 
-# Example: add more base packages
-environment.systemPackages = with pkgs; [
-  neovim
-  git  # add git to base image
-];
+**Why flakes:**
+- **Reproducible builds**: `flake.lock` pins exact nixpkgs version
+- **No NIX_PATH needed**: Self-contained configuration
+- **Same nixpkgs everywhere**: Build-time and runtime use identical versions
+- **Modern Nix**: Follows best practices for NixOS configuration
+
+**How it works:**
+- `/etc/nixos/flake.nix` defines the system configuration
+- It imports both `base.nix` (base system) and `configuration.nix` (your packages/settings)
+- `flake.lock` ensures reproducible builds with pinned dependencies
+- `/etc/nixos` is initialized as a git repo so flakes can access it in pure mode
+- `nixos-rebuild switch --flake .` (from /etc/nixos) rebuilds using the flake
+
+**Updating nixpkgs:**
+Inside the VM:
+```bash
+cd /etc/nixos
+sudo nix flake update
+sudo git add flake.lock
+sudo git commit -m "Update nixpkgs"
+sudo nixos-rebuild switch --flake .
 ```
 
-Changes to tart.nix require rebuilding the image: `just`
+**Tip:** Add this alias to your shell inside the VM for convenience:
+```bash
+alias nrs='cd /etc/nixos && sudo nixos-rebuild switch --flake .'
+```
+Then you can just run `nrs` to rebuild!
 
-## Key settings for Apple Virtualization
+## Key technical details
 
-| Setting | Purpose |
-|---------|---------|
-| `boot.loader.grub.efiInstallAsRemovable` | EFI boot at standard path |
-| `boot.initrd.availableKernelModules` | Essential virtio drivers: pci, blk, net |
-| `boot.initrd.kernelModules = ["virtio_gpu"]` | Early GPU load for framebuffer |
-| `console=tty1` | Output to Tart GUI window |
-| `console=hvc0` | Output to serial (`--serial` flag) |
+**Why raw-efi format:**
+- Apple Virtualization requires EFI boot
+- GRUB installed as removable (`efiInstallAsRemovable = true`) for compatibility
+- Raw disk format works directly with `tart set --disk`
+
+**Console setup:**
+- `console=tty1` → framebuffer output (GUI window)
+- `console=hvc0` → serial console (`tart run --serial`)
+- `virtio_gpu` loaded early in initrd for framebuffer
+
+**Virtio drivers:**
+- Minimal set tailored for Apple Virtualization (not QEMU)
+- Essential modules only: virtio_pci (transport), virtio_blk (disk), virtio_net (network), virtio_gpu (framebuffer)
+- No qemu-guest.nix - explicit module list documents exactly what's needed
 
 ## Requirements
 

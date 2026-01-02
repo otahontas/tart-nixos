@@ -43,7 +43,7 @@ justfile                  # Build and VM management commands
 **Why this approach:**
 - Base image builds fast (no package installation)
 - User config changes don't require image rebuild
-- Experiment inside VM, commit user-config.nix when happy
+- Experiment inside VM, commit configuration.nix when happy
 - Console-based workflow (no SSH overhead)
 
 ## Customizing the VM
@@ -56,9 +56,11 @@ justfile                  # Build and VM management commands
 5. **First time only:** Initialize /etc/nixos as a git repo:
    ```bash
    cd /etc/nixos
-   git init
-   git add .
-   git commit -m "Initial configuration"
+   sudo git init
+   sudo git config --global user.email "admin@nixos-tart"
+   sudo git config --global user.name "Admin"
+   sudo git add .
+   sudo git commit -m "Initial configuration"
    ```
 6. Apply configuration: `sudo nixos-rebuild switch --flake .`
 

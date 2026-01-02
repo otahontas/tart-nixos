@@ -58,10 +58,10 @@
 
   # Set up /etc/nixos/ for flake-based in-VM rebuilds
   # Copy all necessary files so they can be edited in-VM
-  environment.etc."nixos/flake.nix".text = builtins.readFile ./flake.nix;
-  environment.etc."nixos/flake.lock".text = builtins.readFile ./flake.lock;
-  environment.etc."nixos/base.nix".text = builtins.readFile ./base.nix;
-  environment.etc."nixos/configuration.nix".text = builtins.readFile ./configuration.nix;
+  environment.etc."nixos/flake.nix".source = ./flake.nix;
+  environment.etc."nixos/flake.lock".source = ./flake.lock;
+  environment.etc."nixos/base.nix".source = ./base.nix;
+  environment.etc."nixos/configuration.nix".source = ./configuration.nix;
 
   # Minimal packages needed to initialize /etc/nixos as git repo
   environment.systemPackages = with pkgs; [
