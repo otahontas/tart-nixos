@@ -1,0 +1,17 @@
+{
+  description = "NixOS configuration for Tart VM";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
+  };
+
+  outputs = { self, nixpkgs }: {
+    nixosConfigurations.nixos-tart = nixpkgs.lib.nixosSystem {
+      system = "aarch64-linux";
+      modules = [
+        ./tart.nix
+        ./user-config.nix
+      ];
+    };
+  };
+}
