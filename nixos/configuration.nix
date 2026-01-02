@@ -5,12 +5,11 @@
   environment.systemPackages = with pkgs; [
     # Essential tools
     neovim
-    git
     htop
     curl
 
     # Add more packages as needed
-    # Example: nodejs, python3, etc.
+    # Example: git is in base.nix, nodejs, python3, etc.
   ];
 
   # Add other configuration here
