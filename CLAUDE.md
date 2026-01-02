@@ -53,9 +53,16 @@ justfile                  # Build and VM management commands
 2. Rebuild base image: `just` (fast, doesn't install packages yet)
 3. Start VM: `just start`
 4. Login via Tart console (admin/admin)
-5. Apply configuration: `sudo nixos-rebuild switch --flake /etc/nixos`
+5. **First time only:** Initialize /etc/nixos as a git repo:
+   ```bash
+   cd /etc/nixos
+   git init
+   git add .
+   git commit -m "Initial configuration"
+   ```
+6. Apply configuration: `sudo nixos-rebuild switch --flake .`
 
-**Note:** The `--flake /etc/nixos` flag tells nixos-rebuild to use the flake in `/etc/nixos/` (which imports base.nix and configuration.nix)
+**Note:** The flake in `/etc/nixos/` imports both base.nix and configuration.nix. We use git because flakes require pure evaluation.
 
 **Modify base system:**
 Edit `nixos/base.nix` for:
@@ -79,19 +86,22 @@ Then rebuild: `just`
 - `/etc/nixos/flake.nix` defines the system configuration
 - It imports both `base.nix` (base system) and `configuration.nix` (your packages/settings)
 - `flake.lock` ensures reproducible builds with pinned dependencies
-- `nixos-rebuild switch --flake /etc/nixos` rebuilds using the flake
+- `/etc/nixos` is initialized as a git repo so flakes can access it in pure mode
+- `nixos-rebuild switch --flake .` (from /etc/nixos) rebuilds using the flake
 
 **Updating nixpkgs:**
 Inside the VM:
 ```bash
 cd /etc/nixos
 nix flake update
-sudo nixos-rebuild switch --flake /etc/nixos
+git add flake.lock
+git commit -m "Update nixpkgs"
+sudo nixos-rebuild switch --flake .
 ```
 
 **Tip:** Add this alias to your shell inside the VM for convenience:
 ```bash
-alias nrs='sudo nixos-rebuild switch --flake /etc/nixos'
+alias nrs='cd /etc/nixos && sudo nixos-rebuild switch --flake .'
 ```
 Then you can just run `nrs` to rebuild!
 

@@ -63,5 +63,10 @@
   environment.etc."nixos/base.nix".text = builtins.readFile ./base.nix;
   environment.etc."nixos/configuration.nix".text = builtins.readFile ./configuration.nix;
 
+  # Minimal packages needed to initialize /etc/nixos as git repo
+  environment.systemPackages = with pkgs; [
+    git  # Required for flake to work (flakes need git repo)
+  ];
+
   system.stateVersion = "24.11";
 }
