@@ -8,27 +8,37 @@ I run NixOS in Tart VMs on my Mac. This project builds custom NixOS images compa
 # Enter dev environment
 direnv allow  # or: nix develop
 
-# Build image and create VM
+# Rebuild everything from scratch
 just
 
-# Run the VM
-tart run nixos
+# Start the VM
+just start
+
+# Login via console (admin/admin)
+# Inside VM: sudo nixos-rebuild switch
 ```
+
+## Available commands
+
+| Command | Purpose |
+|---------|---------|
+| `just` | Rebuild everything from scratch (don't start) |
+| `just start` | Start the current VM instance |
+| `just stop` | Stop the current VM instance |
 
 ## Accessing the VM
 
 | Method | Command |
 |--------|---------|
-| GUI | `tart run nixos` - shows framebuffer console |
-| SSH | `ssh admin@$(tart ip nixos)` with password `admin` |
-| Serial | `tart run nixos --serial` |
+| GUI console | `just start` or `tart run nixos` |
+| Serial console | `tart run nixos --serial` |
 
 ## Project structure
 
 ```
 justfile               # Build and run commands
 flake.nix              # Build output + dev environment
-nixos/tart.nix         # Base system: bootloader, drivers, SSH
+nixos/tart.nix         # Base system: bootloader, drivers
 nixos/user-config.nix  # Your packages and settings
 ```
 
@@ -49,6 +59,7 @@ The image is built on a Linux builder (configured in nix-darwin) since you can't
 - Base image builds fast (no package installation during image build)
 - User config changes don't require image rebuild - apply inside VM with `sudo nixos-rebuild switch`
 - Experiment inside VM, commit user-config.nix when happy
+- Console-based workflow (no SSH overhead)
 
 ## Customizing the VM
 
@@ -68,7 +79,7 @@ Edit `nixos/user-config.nix`:
 ```
 
 Then either:
-1. Rebuild image: `just` and SSH in to apply: `sudo nixos-rebuild switch`
+1. Rebuild image: `just`, start VM: `just start`, login and apply: `sudo nixos-rebuild switch`
 2. Or edit directly in VM and apply: `sudo nixos-rebuild switch`
 
 **Modify base system:**
@@ -76,9 +87,13 @@ Then either:
 Edit `nixos/tart.nix` for:
 
 ```nix
-# Add your SSH key (recommended)
-users.users.admin.openssh.authorizedKeys.keys = [
-  "ssh-ed25519 AAAA..."
+# Example: change hostname
+networking.hostName = "my-nixos-vm";
+
+# Example: add more base packages
+environment.systemPackages = with pkgs; [
+  neovim
+  git  # add git to base image
 ];
 ```
 

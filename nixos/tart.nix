@@ -43,6 +43,9 @@
   # Networking
   networking.hostName = "nixos-tart";
 
+  # Enable flakes for in-VM nixos-rebuild
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+
   # Admin user with password login
   users.users.admin = {
     isNormalUser = true;
@@ -53,15 +56,6 @@
   # Allow wheel group to sudo without password (convenient for VMs)
   security.sudo.wheelNeedsPassword = false;
 
-  # SSH for remote access
-  services.openssh = {
-    enable = true;
-    settings = {
-      PermitRootLogin = "no";
-      PasswordAuthentication = true;
-    };
-  };
-
   # Set up /etc/nixos/ for in-VM rebuilds
   environment.etc."nixos/configuration.nix".text = ''
     # Main NixOS configuration - imports both base and user config
@@ -69,7 +63,7 @@
 
     {
       imports = [
-        ./tart.nix          # Base configuration (bootloader, drivers, SSH)
+        ./tart.nix          # Base configuration (bootloader, drivers)
         ./user-config.nix   # Your packages and settings
       ];
     }
