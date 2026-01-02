@@ -22,6 +22,8 @@ tart run nixos
 
 ```
 flake.nix              # nixos-generators build + dev shell
+nixos/flake.nix        # Flake for in-VM rebuilds
+nixos/flake.lock       # Locked nixpkgs version
 nixos/tart.nix         # Minimal base: bootloader, drivers
 nixos/user-config.nix  # Your packages and settings
 justfile               # Build and VM management commands
@@ -35,8 +37,8 @@ justfile               # Build and VM management commands
 
 **Build process:**
 - `just` builds minimal image with `nixos-generators` (raw-efi format)
-- Both config files are baked into `/etc/nixos/` in the image
-- Login via Tart console and run `sudo nixos-rebuild switch` to install user packages
+- All flake files and configs are baked into `/etc/nixos/` in the image
+- Login via Tart console and run `sudo nixos-rebuild switch --flake /etc/nixos` to install user packages
 
 **Why this approach:**
 - Base image builds fast (no package installation)
@@ -51,7 +53,9 @@ justfile               # Build and VM management commands
 2. Rebuild base image: `just` (fast, doesn't install packages yet)
 3. Start VM: `just start`
 4. Login via Tart console (admin/admin)
-5. Apply user config: `sudo nixos-rebuild switch`
+5. Apply user config: `sudo nixos-rebuild switch --flake /etc/nixos`
+
+**Note:** The `--flake /etc/nixos` flag tells nixos-rebuild to use the flake in `/etc/nixos/` (which contains flake.nix, tart.nix, and user-config.nix)
 
 **Modify base system:**
 Edit `nixos/tart.nix` for:
@@ -61,6 +65,34 @@ Edit `nixos/tart.nix` for:
 - Anything needed before first boot
 
 Then rebuild: `just`
+
+## Flake-based configuration
+
+**Why flakes:**
+- **Reproducible builds**: `flake.lock` pins exact nixpkgs version
+- **No NIX_PATH needed**: Self-contained configuration
+- **Same nixpkgs everywhere**: Build-time and runtime use identical versions
+- **Modern Nix**: Follows best practices for NixOS configuration
+
+**How it works:**
+- `/etc/nixos/flake.nix` defines the system configuration
+- It imports both `tart.nix` (base) and `user-config.nix` (your packages)
+- `flake.lock` ensures reproducible builds with pinned dependencies
+- `nixos-rebuild switch --flake /etc/nixos` rebuilds using the flake
+
+**Updating nixpkgs:**
+Inside the VM:
+```bash
+cd /etc/nixos
+nix flake update
+sudo nixos-rebuild switch --flake /etc/nixos
+```
+
+**Tip:** Add this alias to your shell inside the VM for convenience:
+```bash
+alias nrs='sudo nixos-rebuild switch --flake /etc/nixos'
+```
+Then you can just run `nrs` to rebuild!
 
 ## Key technical details
 

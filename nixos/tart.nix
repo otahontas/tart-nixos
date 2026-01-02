@@ -56,21 +56,12 @@
   # Allow wheel group to sudo without password (convenient for VMs)
   security.sudo.wheelNeedsPassword = false;
 
-  # Set up /etc/nixos/ for in-VM rebuilds
-  environment.etc."nixos/configuration.nix".text = ''
-    # Main NixOS configuration - imports both base and user config
-    { config, lib, pkgs, modulesPath, ... }:
-
-    {
-      imports = [
-        ./tart.nix          # Base configuration (bootloader, drivers)
-        ./user-config.nix   # Your packages and settings
-      ];
-    }
-  '';
-
-  environment.etc."nixos/tart.nix".source = ./tart.nix;
-  environment.etc."nixos/user-config.nix".source = ./user-config.nix;
+  # Set up /etc/nixos/ for flake-based in-VM rebuilds
+  # Copy all necessary files so they can be edited in-VM
+  environment.etc."nixos/flake.nix".text = builtins.readFile ./flake.nix;
+  environment.etc."nixos/flake.lock".text = builtins.readFile ./flake.lock;
+  environment.etc."nixos/tart.nix".text = builtins.readFile ./tart.nix;
+  environment.etc."nixos/user-config.nix".text = builtins.readFile ./user-config.nix;
 
   # Minimal base packages (only what's needed to boot and manage the system)
   environment.systemPackages = with pkgs; [
