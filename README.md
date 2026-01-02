@@ -113,4 +113,4 @@ Changes to tart.nix require rebuilding the image: `just`
 
 - macOS with Apple Silicon
 - Nix with flakes enabled
-- A linux-builder configured for aarch64-linux builds
+- nix-darwin with `nix.linux-builder.enable = true` (for building aarch64-linux images)
