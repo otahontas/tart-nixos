@@ -9,11 +9,11 @@ echo "Initializing NixOS configuration in /etc/nixos..."
 # Initialize Git if not already done
 if [ ! -d ".git" ]; then
     echo "Initializing git repository..."
-    sudo git init
-    sudo git config user.email "admin@nixos-tart"
-    sudo git config user.name "Admin"
-    sudo git add .
-    sudo git commit -m "Initial configuration"
+    git init
+    git config user.email "admin@nixos-tart"
+    git config user.name "Admin"
+    git add .
+    git commit -m "Initial configuration"
 else
     echo "Git repository already initialized."
 fi

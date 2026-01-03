@@ -1,27 +1,17 @@
-# Recreate everything from scratch (don't start)
+vm_name := "otabox"
 
 default: rebuild start
 
 rebuild:
     #!/usr/bin/env bash
     set -euo pipefail
-    # Remove previous instance
-    tart delete nixos 2>/dev/null || true
-    # Build new image
+    tart delete {{vm_name}} 2>/dev/null || true
     nix build .#nixos-image --system aarch64-linux
-    # Create new instance with explicit resource limits
-    tart create --linux nixos
-    # 50% cpu, 50% memory, 50GB disk
-    tart set nixos --cpu 5 --memory 16384 --disk-size 50 --disk $(readlink result)/nixos.img
-    echo "✓ Everything rebuilt. Start with: 'just start'"
+    tart create --linux {{vm_name}}
+    tart set {{vm_name}} --cpu 5 --memory 16384 --disk-size 50 --disk $(readlink result)/nixos.img
 
-# Start the current instance
 start:
-    tart run nixos
+    tart run {{vm_name}}
 
-# Stop the current instance
 stop:
-    tart stop nixos
-
-clean:
-    nix-collect-garbage -d
+    tart stop {{vm_name}}

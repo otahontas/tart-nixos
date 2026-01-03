@@ -39,8 +39,8 @@ sudo nixos-rebuild switch --flake .
 
 | Method | Command |
 |--------|---------|
-| GUI console | `just start` or `tart run nixos` |
-| Serial console | `tart run nixos --serial` |
+| GUI console | `just start` or `tart run otabox` |
+| Serial console | `tart run otabox --serial` |
 
 ## Project structure
 

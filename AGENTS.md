@@ -15,7 +15,7 @@ just start
 just stop
 
 # Or use tart directly
-tart run nixos
+tart run otabox
 ```
 
 ## Project structure

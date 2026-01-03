@@ -1,8 +1,6 @@
-# NixOS configuration for Tart (Apple Virtualization)
 { pkgs, ... }:
 
 {
-  # Bootloader - GRUB with EFI (required by Apple Virtualization)
   boot.loader.grub = {
     enable = true;
     device = "nodev";
@@ -10,25 +8,19 @@
     efiInstallAsRemovable = true;
   };
 
-  # Virtio modules for Apple Virtualization framework
   boot.initrd.availableKernelModules = [
     "virtio_pci"
     "virtio_blk"
     "virtio_net"
   ];
 
-  # Load virtio-gpu early for framebuffer console
   boot.initrd.kernelModules = [ "virtio_gpu" ];
 
-  # Console configuration for Apple Virtualization
-  # tty1 = framebuffer console (what you see in the Tart window)
-  # hvc0 = hypervisor console (serial, for --serial flag)
   boot.kernelParams = [
     "console=tty1"
     "console=hvc0"
   ];
 
-  # Disk configuration
   boot.growPartition = true;
   fileSystems."/" = {
     device = "/dev/disk/by-label/nixos";
@@ -40,27 +32,30 @@
     fsType = "vfat";
   };
 
-  # Networking
-  networking.hostName = "nixos-tart";
+  networking.hostName = "otabox";
 
-  # Enable flakes for in-VM nixos-rebuild
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
 
-  # Admin user with password login
-  users.users.admin = {
+  users.users.otahontas = {
     isNormalUser = true;
-    extraGroups = [ "wheel" ];
-    initialPassword = "admin";
+    extraGroups = [
+      "wheel"
+      "docker"
+    ];
+    initialPassword = "otahontas";
   };
 
-  # Allow wheel group to sudo without password (convenient for VMs)
   security.sudo.wheelNeedsPassword = false;
 
+  systemd.tmpfiles.rules = [
+    "d /etc/nixos 0755 otahontas wheel - -"
+  ];
 
-
-  # Minimal packages needed to initialize /etc/nixos as git repo
   environment.systemPackages = with pkgs; [
-    git  # Required for flake to work (flakes need git repo)
+    git
   ];
 
   system.stateVersion = "24.11";

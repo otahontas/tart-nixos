@@ -15,7 +15,7 @@ just start
 just stop
 
 # Or use tart directly
-tart run nixos
+tart run otabox
 ```
 
 ## Project structure
@@ -52,19 +52,19 @@ justfile                  # Build and VM management commands
 1. Edit `nixos/configuration.nix` (git-tracked)
 2. Rebuild base image: `just` (fast, doesn't install packages yet)
 3. Start VM: `just start`
-4. Login via Tart console (admin/admin)
+4. Login via Tart console (otahontas/otahontas)
 5. **First time only:** Initialize /etc/nixos as a git repo:
    ```bash
    cd /etc/nixos
-   sudo git init
-   sudo git config --global user.email "admin@nixos-tart"
-   sudo git config --global user.name "Admin"
-   sudo git add .
-   sudo git commit -m "Initial configuration"
+   git init
+   git config --global user.email "otahontas@nixos-tart"
+   git config --global user.name "otahontas"
+   git add .
+   git commit -m "Initial configuration"
    ```
 6. Apply configuration: `sudo nixos-rebuild switch --flake .`
 
-**Note:** The flake in `/etc/nixos/` imports both base.nix and configuration.nix. We use git because flakes require pure evaluation.
+**Note:** The flake in `/etc/nixos/` imports both base.nix and configuration.nix. We use git because flakes require pure evaluation. The `/etc/nixos` directory is owned by the otahontas user, so you can use git and docker without sudo.
 
 **Modify base system:**
 Edit `nixos/base.nix` for:

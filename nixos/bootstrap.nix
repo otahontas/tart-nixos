@@ -1,11 +1,6 @@
 { pkgs, ... }:
 
 {
-  # Set up /etc/nixos/ for flake-based in-VM rebuilds.
-  # These files are seeded here for the initial image generation.
-  # We use a post-activation script to convert the symlinks (created by environment.etc)
-  # into real writable files so the user can edit them immediately.
-  
   environment.etc."nixos/flake.nix".source = ./flake.nix;
   environment.etc."nixos/flake.lock".source = ./flake.lock;
   environment.etc."nixos/base.nix".source = ./base.nix;
@@ -26,6 +21,6 @@
       # Make init.sh executable
       ${pkgs.coreutils}/bin/chmod 755 init.sh
     '';
-    deps = [];
+    deps = [ ];
   };
 }
