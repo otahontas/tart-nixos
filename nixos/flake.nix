@@ -6,9 +6,9 @@
   };
 
   outputs =
-    { nixpkgs }:
+    { self, nixpkgs }:
     {
-      nixosConfigurations.nixos-tart = nixpkgs.lib.nixosSystem {
+      nixosConfigurations.otabox = nixpkgs.lib.nixosSystem {
         system = "aarch64-linux";
         modules = [
           ./base.nix

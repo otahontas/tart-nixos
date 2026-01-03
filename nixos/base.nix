@@ -56,6 +56,7 @@
 
   environment.systemPackages = with pkgs; [
     git
+    neovim
   ];
 
   system.stateVersion = "24.11";
