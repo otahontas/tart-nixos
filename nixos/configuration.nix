@@ -6,10 +6,12 @@
     enable = true;
     hwRender = false; # No GPU acceleration in Tart VM
 
-    fonts = [{
-      name = "JetBrainsMono Nerd Font";
-      size = 14;
-    }];
+    fonts = [
+      {
+        name = "JetBrainsMono Nerd Font";
+        size = 14;
+      }
+    ];
 
     extraConfig = ''
       # Font settings

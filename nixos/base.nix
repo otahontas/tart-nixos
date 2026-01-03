@@ -19,7 +19,7 @@
   boot.kernelParams = [
     "console=tty1"
     "console=hvc0"
-    "video=1920x1080"  # Set framebuffer resolution for kmscon
+    "video=1920x1080" # Set framebuffer resolution for kmscon
   ];
 
   boot.growPartition = true;
