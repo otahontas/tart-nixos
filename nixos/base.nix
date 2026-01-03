@@ -56,12 +56,7 @@
   # Allow wheel group to sudo without password (convenient for VMs)
   security.sudo.wheelNeedsPassword = false;
 
-  # Set up /etc/nixos/ for flake-based in-VM rebuilds
-  # Copy all necessary files so they can be edited in-VM
-  environment.etc."nixos/flake.nix".source = ./flake.nix;
-  environment.etc."nixos/flake.lock".source = ./flake.lock;
-  environment.etc."nixos/base.nix".source = ./base.nix;
-  environment.etc."nixos/configuration.nix".source = ./configuration.nix;
+
 
   # Minimal packages needed to initialize /etc/nixos as git repo
   environment.systemPackages = with pkgs; [

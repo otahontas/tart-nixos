@@ -21,3 +21,6 @@ start:
 # Stop the current instance
 stop:
     tart stop nixos
+
+clean:
+    nix-collect-garbage -d
