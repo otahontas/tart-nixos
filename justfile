@@ -9,9 +9,10 @@ rebuild:
     tart delete nixos 2>/dev/null || true
     # Build new image
     nix build .#nixos-image --system aarch64-linux
-    # Create new instance
+    # Create new instance with explicit resource limits
     tart create --linux nixos
-    tart set nixos --disk $(readlink result)/nixos.img
+    # 50% cpu, 50% memory, 50GB disk
+    tart set nixos --cpu 5 --memory 16384 --disk-size 50 --disk $(readlink result)/nixos.img
     echo "✓ Everything rebuilt. Start with: 'just start'"
 
 # Start the current instance
