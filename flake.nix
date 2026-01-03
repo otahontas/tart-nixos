@@ -1,5 +1,5 @@
 {
-  description = "Build custom NixOS image for Tart";
+  description = "Personal NixOS configuration with Tart VM builder";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
@@ -28,10 +28,7 @@
       packages.${linuxSystem}.nixos-image = nixos-generators.nixosGenerate {
         system = linuxSystem;
         format = "raw-efi";
-        modules = [
-          ./nixos/base.nix
-          ./nixos/bootstrap.nix
-        ];
+        modules = [ ./nixos/base.nix ];
       };
 
       devShells.${darwinSystem}.default = darwinPkgs.mkShell {
